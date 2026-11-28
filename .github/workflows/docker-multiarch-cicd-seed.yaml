@@ -19,7 +19,7 @@
 # seed: the compose service sits behind `profiles: ["seed"]`; the reusable's target-service check
 # (`docker compose config --services`) hides profiled services. Profiles only gate `docker compose up`, never
 # what bake builds, so https://github.com/ohanalabs-ai/actions/pull/5 looks a named service up across every profile
-# (`--profile '*'`). Until it merges the build fails at "Loads docker compose properties".
+# (`--profile '*'`); merged 2026-11-28.
 #
 # The upstream dockersamples workflows (call-docker-build-*.yaml) are left untouched; they push to
 # dockersamples' own registries and need its Docker Hub secrets, so on this fork they fail when
