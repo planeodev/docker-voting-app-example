@@ -19,8 +19,8 @@
 # vote: docker-compose.yml builds `target: dev` (no app code, `python app.py` with a file watcher,
 # for the bind-mounted local dev loop). The image to publish is the Dockerfile's `final` stage
 # (gunicorn, the code copied in), so `docker-build-target: final` overrides it — the compose file
-# itself stays as upstream wrote it. TEMPORARY: the reusable is pinned to the github-platform branch
-# that adds `docker-build-target`; switch to @main once that PR merges.
+# itself stays as upstream wrote it (`docker-build-target`: https://github.com/ohanalabs-ai/github-platform/pull/80;
+# main/tag builds also need https://github.com/ohanalabs-ai/actions/pull/5, ref-build's `build-target`).
 #
 # The upstream dockersamples workflows (call-docker-build-*.yaml) are left untouched; they push to
 # dockersamples' own registries and need its Docker Hub secrets, so on this fork they fail when
@@ -57,7 +57,7 @@ concurrency:
 jobs:
   docker:
     name: 🐳 vote
-    uses: ohanalabs-ai/github-platform/.github/workflows/docker-multiarch-cicd.yaml@feat/docker-build-target
+    uses: ohanalabs-ai/github-platform/.github/workflows/docker-multiarch-cicd.yaml@main
     permissions:
       contents: write           # releases on tags
       packages: write           # push to ghcr.io; pr-delete removes the PR preview package
