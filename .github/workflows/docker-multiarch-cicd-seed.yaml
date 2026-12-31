@@ -56,7 +56,7 @@ concurrency:
 jobs:
   docker:
     name: 🐳 seed
-    uses: ohanalabs-ai/github-platform/.github/workflows/docker-multiarch-cicd.yaml@b0ddc550fc83c7932cd713b501af23e3feb279a9 # main 2026-12-30 (🔏 build attestation report)
+    uses: ohanalabs-ai/github-platform/.github/workflows/docker-multiarch-cicd.yaml@feat/release-concurrency-queue # TEMPORARY: proves github-platform PR 107 parses; moves to @main before merge
     permissions:
       contents: write           # releases on tags
       packages: write           # push to ghcr.io; pr-delete removes the PR preview package
@@ -71,6 +71,9 @@ jobs:
       docker-compose-target-service: seed
       docker-compose-context: ./seed-data
       image-name-suffix: seed
+      # 📋 one PR comment per image (🐳 build · 🧾 SBOM · 🛡️ scan · 🔏 attestation · deploy stamp); the scan and stamp
+      # jobs below pass the same suffix so their sections land in this image's card
+      pr-comment-layout: card
       github-job-timeout-minutes: 30               # multi-arch (QEMU arm64) exceeds the 10-minute default
       # main is built ONCE, by the push run: the pull_request `closed` run only deletes the PR preview. With `true` the
       # merge built the same commit twice and the unsigned copy could take the tag (worker main-0b17847 → unsigned
@@ -82,7 +85,7 @@ jobs:
     name: 🛡️ seed scan
     needs: docker
     if: github.event_name == 'pull_request'
-    uses: ohanalabs-ai/github-platform/.github/workflows/docker-image-security.yaml@b0ddc550fc83c7932cd713b501af23e3feb279a9 # main 2026-12-30 (🔏 build attestation report)
+    uses: ohanalabs-ai/github-platform/.github/workflows/docker-image-security.yaml@feat/release-concurrency-queue # TEMPORARY: proves github-platform PR 107 parses; moves to @main before merge
     permissions:
       contents: read
       packages: read
@@ -91,6 +94,8 @@ jobs:
     with:
       image: ${{ needs.docker.outputs.image_ref }}
       severity-threshold: NONE
+      pr-comment-layout: card
+      image-name-suffix: seed
 
   # 🔏 Planeo deploy stamp (owner rule 2026-10-13: scan + attestation on every repository): scans
   # (report-only) and attests the digest with the planeodev Vault Transit key that Planeo admission
@@ -99,7 +104,7 @@ jobs:
     name: 🔏 seed deploy stamp
     needs: docker
     if: github.event_name != 'pull_request'
-    uses: ohanalabs-ai/github-platform/.github/workflows/docker-scan-attest.yaml@b0ddc550fc83c7932cd713b501af23e3feb279a9 # main 2026-12-30 (🔏 build attestation report)
+    uses: ohanalabs-ai/github-platform/.github/workflows/docker-scan-attest.yaml@feat/release-concurrency-queue # TEMPORARY: proves github-platform PR 107 parses; moves to @main before merge
     permissions:
       contents: read
       packages: write           # push the signature / attestations next to the image
@@ -111,6 +116,8 @@ jobs:
       build-identity: ${{ needs.docker.outputs.build_identity }}
       builder-id: ${{ needs.docker.outputs.builder_id }}
       severity-threshold: NONE
+      pr-comment-layout: card
+      image-name-suffix: seed
       tailscale-oauth-client-id: ${{ vars.TS_FEDERATED_CLIENT_ID }}
       tailscale-audience: ${{ vars.TS_FEDERATED_AUDIENCE }}
       # public repo → the stamp is also logged in the public Sigstore Rekor (the signer refuses `public` on a private repo)
